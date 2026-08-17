@@ -7174,6 +7174,13 @@
 						{ "type": "null" }
 					]
 				},
+				"useLayer": {
+					"description": "Enforce that style rules are defined within a cascade layer.\nSee https://biomejs.dev/linter/rules/use-layer",
+					"anyOf": [
+						{ "$ref": "#/$defs/UseLayerConfiguration" },
+						{ "type": "null" }
+					]
+				},
 				"useMathMinMax": {
 					"description": "Prefer Math.min() and Math.max() over ternaries for simple comparisons.\nSee https://biomejs.dev/linter/rules/use-math-min-max",
 					"anyOf": [
@@ -12006,6 +12013,15 @@
 			"additionalProperties": false,
 			"required": ["level"]
 		},
+		"RuleWithUseLayerOptions": {
+			"type": "object",
+			"properties": {
+				"level": { "$ref": "#/$defs/RulePlainConfiguration" },
+				"options": { "$ref": "#/$defs/UseLayerOptions" }
+			},
+			"additionalProperties": false,
+			"required": ["level"]
+		},
 		"RuleWithUseLiteralEnumMembersOptions": {
 			"type": "object",
 			"properties": {
@@ -15994,6 +16010,13 @@
 			"type": "object",
 			"additionalProperties": false
 		},
+		"UseLayerConfiguration": {
+			"oneOf": [
+				{ "$ref": "#/$defs/RulePlainConfiguration" },
+				{ "$ref": "#/$defs/RuleWithUseLayerOptions" }
+			]
+		},
+		"UseLayerOptions": { "type": "object", "additionalProperties": false },
 		"UseLiteralEnumMembersConfiguration": {
 			"oneOf": [
 				{ "$ref": "#/$defs/RulePlainConfiguration" },
