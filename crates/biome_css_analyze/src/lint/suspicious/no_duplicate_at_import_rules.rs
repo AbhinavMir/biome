@@ -56,7 +56,7 @@ declare_lint_rule! {
         language: "css",
         recommended: true,
         severity: Severity::Error,
-        sources: &[RuleSource::Stylelint("no-duplicate-at-import-rules").same()],
+        sources: &[RuleSource::Stylelint("no-duplicate-at-import-rules").same(), RuleSource::EslintCss("no-duplicate-imports").same()],
     }
 }
 

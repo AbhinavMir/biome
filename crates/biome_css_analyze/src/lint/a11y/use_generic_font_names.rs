@@ -70,7 +70,7 @@ declare_lint_rule! {
         language: "css",
         recommended: true,
         severity: Severity::Error,
-        sources: &[RuleSource::Stylelint("font-family-no-missing-generic-family-keyword").same()],
+        sources: &[RuleSource::Stylelint("font-family-no-missing-generic-family-keyword").same(), RuleSource::EslintCss("font-family-fallbacks").same()],
     }
 }
 
