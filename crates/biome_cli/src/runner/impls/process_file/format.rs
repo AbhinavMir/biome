@@ -11,8 +11,8 @@ use biome_console::{ConsoleExt, markup};
 use biome_diagnostics::{Diagnostic, DiagnosticExt, Error, PrintDiagnostic, Severity, category};
 use biome_service::WorkspaceError;
 use biome_service::workspace::{
-    FeaturesBuilder, FeaturesSupported, FileContent, FileFeaturesResult, ProcessFileParams,
-    SupportsFeatureParams,
+    FeaturesBuilder, FeaturesSupported, FileContent, FileFeaturesResult, FileGuard, OpenFileParams,
+    ProcessFileParams, SupportsFeatureParams,
 };
 use tracing::debug;
 
@@ -163,10 +163,20 @@ impl ProcessFile for FormatProcessFile {
             return Ok(());
         };
         if file_features.supports_format() {
-            let result = workspace.process_file(ProcessFileParams {
+            workspace.open_file(OpenFileParams {
                 project_key,
                 path: biome_path.clone(),
                 content: FileContent::from_client(content),
+                document_file_source: None,
+                persist_node_cache: false,
+                inline_config: None,
+                editor_features: None,
+            })?;
+            let _file_guard = FileGuard::new(workspace, project_key, biome_path.clone())?;
+            let result = workspace.process_file(ProcessFileParams {
+                project_key,
+                path: biome_path.clone(),
+                content: FileContent::FromServer,
                 categories: RuleCategoriesBuilder::default().with_syntax().build(),
                 only: vec![],
                 skip: vec![],

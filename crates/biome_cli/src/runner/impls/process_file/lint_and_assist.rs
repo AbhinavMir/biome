@@ -11,7 +11,8 @@ use biome_console::{ConsoleExt, markup};
 use biome_diagnostics::{Diagnostic, DiagnosticExt, Error, PrintDiagnostic, Severity};
 use biome_service::WorkspaceError;
 use biome_service::workspace::{
-    FeaturesSupported, FileContent, FileFeaturesResult, ProcessFileParams, SupportsFeatureParams,
+    FeaturesSupported, FileContent, FileFeaturesResult, FileGuard, OpenFileParams,
+    ProcessFileParams, SupportsFeatureParams,
 };
 use tracing::info;
 
@@ -169,6 +170,17 @@ impl ProcessFile for LintAssistProcessFile {
             return Ok(());
         };
 
+        workspace.open_file(OpenFileParams {
+            project_key,
+            path: biome_path.clone(),
+            content: FileContent::from_client(content),
+            document_file_source: None,
+            persist_node_cache: false,
+            inline_config: None,
+            editor_features: None,
+        })?;
+        let _file_guard = FileGuard::new(workspace, project_key, biome_path.clone())?;
+
         let AnalyzerSelectors { only, skip } = execution.analyzer_selectors();
         let mut categories = RuleCategoriesBuilder::default().with_syntax();
         if file_features.supports_lint() {
@@ -191,7 +203,7 @@ impl ProcessFile for LintAssistProcessFile {
         let result = workspace.process_file(ProcessFileParams {
             project_key,
             path: biome_path.clone(),
-            content: FileContent::from_client(content),
+            content: FileContent::FromServer,
             categories: categories.build(),
             only,
             skip,
